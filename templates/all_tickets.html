@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}All Tickets - IT Helpdesk{% endblock %}
+{% block content %}
+<h1>All Tickets</h1>
+<p class="sub">View and manage all tickets. Red rows are overdue (past the SLA deadline).</p>
+
+<form method="get" class="filters">
+  <input type="text" name="q" placeholder="Search title or ID" value="{{ q }}" aria-label="Search">
+  <select name="status" aria-label="Status">
+    <option value="">All status</option>
+    {% for s in statuses %}<option {{ 'selected' if s == status }}>{{ s }}</option>{% endfor %}
+  </select>
+  <select name="priority" aria-label="Priority">
+    <option value="">All priority</option>
+    {% for p in priorities %}<option {{ 'selected' if p == priority }}>{{ p }}</option>{% endfor %}
+  </select>
+  <input type="date" name="date_from" value="{{ date_from }}" title="From date" aria-label="From date">
+  <input type="date" name="date_to" value="{{ date_to }}" title="To date" aria-label="To date">
+  <label class="chk"><input type="checkbox" name="overdue" value="1" {{ 'checked' if overdue == '1' }}> Overdue only</label>
+  <button type="submit" class="btn">Filter</button>
+  <a class="btn btn-light" href="/admin/tickets">Clear</a>
+</form>
+
+<div class="panel table-wrap">
+  <table>
+    <thead><tr><th>ID</th><th>Title</th><th>Priority</th><th>Status</th><th>Created by</th><th>Assigned to</th><th>SLA deadline</th><th></th></tr></thead>
+    <tbody>
+    {% for t in tickets %}
+    <tr class="{{ 'overdue' if t.overdue }}">
+      <td>#{{ t.id }}</td>
+      <td><a href="/tickets/{{ t.id }}">{{ t.title }}</a></td>
+      <td><span class="badge {{ t.priority|lower }}">{{ t.priority }}</span></td>
+      <td><span class="badge s-{{ t.status|lower|replace(' ', '-') }}">{{ t.status }}</span>{% if t.overdue %}<span class="badge overdue-badge">Overdue</span>{% endif %}</td>
+      <td>{{ t.creator }}</td>
+      <td>{{ t.agent or 'Not assigned' }}</td>
+      <td>{{ t.deadline.strftime('%b %d, %I:%M %p') }}</td>
+      <td><a class="btn btn-light" href="/tickets/{{ t.id }}">View</a></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8" class="empty"><b>No tickets match your filters</b>Try clearing the filters.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

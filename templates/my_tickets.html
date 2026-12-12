@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}My Tickets - IT Helpdesk{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>My Tickets</h1><p class="sub">Track your submitted tickets</p></div>
+  <a class="btn" href="/tickets/new">+ New Ticket</a>
+</div>
+<div class="panel table-wrap">
+  <table>
+    <thead><tr><th>ID</th><th>Title</th><th>Priority</th><th>Status</th><th>Date</th><th></th></tr></thead>
+    <tbody>
+    {% for t in tickets %}
+    <tr>
+      <td>#{{ t.id }}</td>
+      <td><a href="/tickets/{{ t.id }}">{{ t.title }}</a></td>
+      <td><span class="badge {{ t.priority|lower }}">{{ t.priority }}</span></td>
+      <td><span class="badge s-{{ t.status|lower|replace(' ', '-') }}">{{ t.status }}</span></td>
+      <td>{{ t.created_at.strftime('%b %d, %Y') }}</td>
+      <td><a class="btn btn-light" href="/tickets/{{ t.id }}">View</a></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="empty"><b>No tickets yet</b>Create your first ticket and we will get back to you.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Ticket #{{ ticket.id }} - IT Helpdesk{% endblock %}
+{% block content %}
+<a class="back" href="{{ '/tickets' if session.role == 'user' else '/admin/tickets' }}">&larr; Back to tickets</a>
+<div class="page-head">
+  <div>
+    <h1>#{{ ticket.id }} {{ ticket.title }}</h1>
+    <p class="sub">Created by {{ ticket.creator }} on {{ ticket.created_at.strftime('%b %d, %Y %I:%M %p') }}</p>
+  </div>
+  <div>
+    <span class="badge {{ ticket.priority|lower }}">{{ ticket.priority }}</span>
+    <span class="badge s-{{ ticket.status|lower|replace(' ', '-') }}">{{ ticket.status }}</span>
+    {% if ticket.overdue %}<span class="badge overdue-badge">Overdue</span>{% endif %}
+  </div>
+</div>
+
+<div class="detail">
+  <div class="panel">
+    <h3>Description</h3>
+    <p class="desc">{{ ticket.description }}</p>
+
+    {% if session.role in ['agent', 'admin'] %}
+    <div class="section">
+      <h3>Update status</h3>
+      <form method="post" action="/tickets/{{ ticket.id }}/status" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <select name="status" aria-label="Status">
+          {% for s in statuses %}<option {{ 'selected' if s == ticket.status }}>{{ s }}</option>{% endfor %}
+        </select>
+        <button type="submit" class="btn">Save status</button>
+      </form>
+      {% if session.role == 'admin' %}
+      <h3>Assign agent</h3>
+      <form method="post" action="/tickets/{{ ticket.id }}/assign" class="inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <select name="agent_id" aria-label="Agent">
+          {% for a in agents %}<option value="{{ a.id }}" {{ 'selected' if a.name == ticket.agent }}>{{ a.name }}</option>{% endfor %}
+        </select>
+        <button type="submit" class="btn">Assign</button>
+      </form>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="section">
+      <h3>Comments ({{ comments|length }})</h3>
+      {% for c in comments %}
+      <div class="comment">
+        <div class="avatar" aria-hidden="true">{{ c.name[0]|upper }}</div>
+        <div class="bubble">
+          <b>{{ c.name }}</b> <small>{{ c.role|capitalize }} &middot; {{ c.created_at.strftime('%b %d, %I:%M %p') }}</small>
+          <p>{{ c.message }}</p>
+        </div>
+      </div>
+      {% else %}
+      <p class="sub">No comments yet.</p>
+      {% endfor %}
+      <form method="post" action="/tickets/{{ ticket.id }}/comments">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="message">Add a comment</label>
+        <textarea id="message" name="message" rows="3" maxlength="2000" placeholder="Write a comment" required></textarea>
+        <div class="form-actions"><button type="submit" class="btn">Post comment</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div>
+    <div class="panel">
+      <h3>Details</h3>
+      <ul class="meta">
+        <li><span>Category</span><b>{{ ticket.category }}</b></li>
+        <li><span>Assigned to</span><b>{{ ticket.agent or 'Not assigned' }}</b></li>
+        <li><span>SLA deadline</span><b>{{ ticket.deadline.strftime('%b %d, %I:%M %p') }}</b></li>
+        {% if ticket.resolved_at %}<li><span>Resolved</span><b>{{ ticket.resolved_at.strftime('%b %d, %I:%M %p') }}</b></li>{% endif %}
+      </ul>
+    </div>
+    <div class="panel" style="margin-top:20px">
+      <h3>Ticket History</h3>
+      <ul class="timeline">
+        {% for h in history %}
+        <li>
+          <b>{% if h.old_status %}{{ h.old_status }} &rarr; {{ h.new_status }}{% else %}Ticket created{% endif %}</b>
+          <small>{{ h.name }}, {{ h.changed_at.strftime('%b %d, %I:%M %p') }}</small>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

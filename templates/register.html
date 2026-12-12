@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Register - IT Helpdesk{% endblock %}
+{% block content %}
+<div class="auth">
+  <section class="auth-brand">
+    {% include "_logo.html" %}
+    <h1>IT Helpdesk</h1>
+    <p>Create an account to report issues and follow their progress.</p>
+    <ul><li>Free and quick to set up</li><li>Every ticket has a full history</li><li>Reply to agents in the ticket</li></ul>
+  </section>
+  <section class="auth-form">
+    <div class="auth-card">
+      <h1>Create account</h1>
+      <p class="sub">It only takes a minute.</p>
+      {% include "_flash.html" %}
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="name">Full name</label>
+        <input id="name" type="text" name="name" maxlength="100" autocomplete="name" required autofocus>
+        <label for="email">Email address</label>
+        <input id="email" type="email" name="email" maxlength="100" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" name="password" minlength="6" autocomplete="new-password" required>
+        <div class="hint">Use at least 6 characters.</div>
+        <button type="submit" class="btn">Create account</button>
+      </form>
+      <p class="alt">Already registered? <a href="/login">Login</a></p>
+    </div>
+  </section>
+</div>
+{% endblock %}

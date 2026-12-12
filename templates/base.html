@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}IT Helpdesk{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if session.user_id %}
+{% set p = request.path %}
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">{% include "_logo.html" %} IT Helpdesk</div>
+    <nav class="nav" aria-label="Main">
+      {% if session.role == 'admin' %}
+      <a href="/dashboard" class="{{ 'on' if p == '/dashboard' }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Dashboard</a>
+      {% endif %}
+      {% if session.role == 'user' %}
+      <a href="/tickets" class="{{ 'on' if p == '/tickets' or (p.startswith('/tickets/') and p != '/tickets/new') }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z"/></svg>My Tickets</a>
+      <a href="/tickets/new" class="{{ 'on' if p == '/tickets/new' }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>New Ticket</a>
+      {% else %}
+      <a href="/admin/tickets" class="{{ 'on' if p == '/admin/tickets' or p.startswith('/tickets/') }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>All Tickets</a>
+      {% endif %}
+    </nav>
+    <div class="userbox">
+      <div class="avatar" aria-hidden="true">{{ session.name[0]|upper }}</div>
+      <div class="who"><div class="nm">{{ session.name }}</div><div class="rl">{{ session.role }}</div></div>
+    </div>
+    <form method="post" action="/logout">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="logout">Logout</button>
+    </form>
+  </aside>
+  <main class="main">
+    {% include "_flash.html" %}
+{% endif %}
+{% block content %}{% endblock %}
+{% if session.user_id %}
+  </main>
+</div>
+{% endif %}
+</body>
+</html>

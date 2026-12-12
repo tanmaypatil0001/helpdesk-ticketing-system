@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Login - IT Helpdesk{% endblock %}
+{% block content %}
+<div class="auth">
+  <section class="auth-brand">
+    {% include "_logo.html" %}
+    <h1>IT Helpdesk</h1>
+    <p>Get help. Track progress. We are here to assist you.</p>
+    <ul><li>Raise a ticket in under a minute</li><li>Follow every status change</li><li>Clear deadlines for every priority</li></ul>
+  </section>
+  <section class="auth-form">
+    <div class="auth-card">
+      <h1>Welcome back</h1>
+      <p class="sub">Log in to manage your tickets.</p>
+      {% include "_flash.html" %}
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="email">Email address</label>
+        <input id="email" type="email" name="email" placeholder="you@example.com" autocomplete="username" required autofocus>
+        <label for="password">Password</label>
+        <input id="password" type="password" name="password" placeholder="Your password" autocomplete="current-password" required>
+        <button type="submit" class="btn">Login</button>
+      </form>
+      <p class="alt">No account? <a href="/register">Register</a></p>
+    </div>
+  </section>
+</div>
+{% endblock %}
