@@ -20,9 +20,12 @@ with role-based access, SLA deadlines and an admin dashboard.
 Python, Flask, MySQL, HTML, CSS, JavaScript, Chart.js, Postman, Git/GitHub
 
 ## Screenshots
-![Login](screenshots/login.png)
-![Dashboard](screenshots/dashboard.png)
-(add the rest)
+![Login_page](screenshots/login_page.png)
+![Admin_Dashboard](screenshots/Admin_dashboard.png)
+![User's_My_Tickets](screenshots/User's_My_Tickets.png)
+![Create New Ticket](screenshots/Create_New_Ticket.png)
+![Ticket detail](screenshots/Ticket_detail.png)
+![All Tickets](screenshots/All_Tickets.png)
 
 ## Database design
 Four tables: `users`, `tickets`, `comments`, `ticket_history`. See `schema.sql`.
@@ -51,9 +54,4 @@ Four tables: `users`, `tickets`, `comments`, `ticket_history`. See `schema.sql`.
 | Agent | priya@example.com | Agent@123 |
 | Admin | admin@example.com | Admin@123 |
 
-## Testing
-API and access-control tests are in `postman/` (20 test cases).
 
-## What I learned
-Write 3 to 4 lines of your own here: for example, how you handled roles, the SLA logic,
-and one bug you fixed.
